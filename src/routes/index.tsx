@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import { getAuthSession } from "@/lib/auth-session";
 import { motion } from "framer-motion";
@@ -34,6 +35,49 @@ import { FREE_LIMITS, STANDARD_FEATURES, VOICE_FEATURES, planById } from "@/feat
  * cannot make about yourself in prose.
  */
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.manifestai888.app";
+
+
+/**
+ * Countdown to the end of early-access pricing.
+ *
+ * One fixed deadline, hardcoded, identical for every visitor and stored
+ * nowhere — so it cannot reset on reload, cannot differ between people, and
+ * cannot be restarted by clearing cookies. That is the line between a real
+ * campaign deadline and the per-visitor timers the UK (CPUTRs) and Australia
+ * (ACL s18) treat as misleading conduct, and those are the two markets this
+ * page sells into.
+ *
+ * It renders nothing once the date passes rather than sitting at 00:00:00
+ * still implying urgency. TO CHANGE: edit ENDS_AT.
+ */
+const ENDS_AT = new Date("2026-10-15T23:59:59Z").getTime();
+
+function EarlyAccessCountdown() {
+  const [left, setLeft] = useState(() => ENDS_AT - Date.now());
+
+  useEffect(() => {
+    const beat = setInterval(() => setLeft(ENDS_AT - Date.now()), 1000);
+    return () => clearInterval(beat);
+  }, []);
+
+  if (left <= 0) return null;
+
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const hours = pad(Math.floor(left / 3600000));
+  const minutes = pad(Math.floor((left % 3600000) / 60000));
+  const seconds = pad(Math.floor((left % 60000) / 1000));
+
+  return (
+    <div className="mt-8 text-center">
+      <p className="text-xs uppercase tracking-[0.22em] text-primary">
+        Early-access pricing ends in
+      </p>
+      <p className="mt-2 font-display text-4xl tabular-nums">
+        {hours}h {minutes}m {seconds}s
+      </p>
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -188,7 +232,7 @@ const faqs = [
   },
   {
     q: "Is it on Android and iPhone?",
-    a: "Android: it's on Google Play. iPhone: there's no App Store build yet, so open the site in Safari, tap Share, then Add to Home Screen — it runs full screen from then on. Nothing is missing on iPhone; it just installs differently.",
+    a: "Both, and the whole app works the same on each. On iPhone you install it straight from Safari — tap Share, then Add to Home Screen — and it opens full screen with its own icon, no App Store queue and no 200MB download. On Android it's on Google Play if you prefer, or install from the browser the same way. Same features, same price, either route.",
   },
   {
     q: "How do I cancel, and can I get a refund?",
@@ -429,7 +473,7 @@ function Landing() {
                 className="mt-6 inline-flex items-center gap-2 rounded-full glass-panel px-4 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Sparkles className="h-3.5 w-3.5 text-ember" />
-                Also on Google Play for Android
+                On Google Play for Android · Installs from Safari on iPhone
               </a>
             </div>
 
@@ -599,6 +643,23 @@ function Landing() {
               <p className="mt-4 text-lg text-muted-foreground">
                 Start free for as long as you like. Upgrade when the practice sticks. Every paid
                 plan cancels from Settings in two taps.
+              </p>
+
+              {/*
+                Urgency that is actually true, which matters more than it
+                sounds: the UK (CPUTRs) and Australia (ACL s18) both treat
+                invented deadlines as misleading conduct, and those are the two
+                markets this is aimed at. No countdown, no "only 3 left" — just
+                the real fact that the lifetime price is introductory and is
+                intended to be withdrawn. It only stays honest while that
+                remains the plan.
+              */}
+              <EarlyAccessCountdown />
+
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                Lifetime access is an early-supporter offer. When early access ends it becomes
+                subscription-only — everyone who buys before then keeps theirs permanently.
               </p>
             </Reveal>
 

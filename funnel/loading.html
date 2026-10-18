@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparing your blueprint — ManifestAI</title>
+<meta name="robots" content="noindex">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { cream: '#FDFBF7', ink: '#1A1A1A', gold: '#D4AF37', sand: '#F3EDE2', mute: '#6B6560' },
+      fontFamily: { display: ['Cormorant Garamond', 'serif'], sans: ['Inter', 'sans-serif'] },
+    },
+  },
+};
+</script>
+<style>
+  .spin-slow { animation: spin 7s linear infinite; transform-origin: 50% 50%; }
+  .spin-rev { animation: spin 11s linear infinite reverse; transform-origin: 50% 50%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fade { transition: opacity .4s ease; }
+  @media (prefers-reduced-motion: reduce) { .spin-slow, .spin-rev { animation: none; } }
+</style>
+</head>
+<body class="bg-cream text-ink font-sans">
+
+<main class="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-6 text-center">
+
+  <svg viewBox="0 0 200 200" class="h-40 w-40" aria-hidden="true">
+    <g class="spin-slow" stroke="#D4AF37" fill="none">
+      <circle cx="100" cy="100" r="76" stroke-width="0.8" opacity="0.5"/>
+      <circle cx="100" cy="100" r="58" stroke-width="0.8" opacity="0.7"/>
+      <g stroke-width="0.9" opacity="0.85">
+        <ellipse cx="100" cy="100" rx="70" ry="26"/>
+        <ellipse cx="100" cy="100" rx="70" ry="26" transform="rotate(45 100 100)"/>
+        <ellipse cx="100" cy="100" rx="70" ry="26" transform="rotate(90 100 100)"/>
+        <ellipse cx="100" cy="100" rx="70" ry="26" transform="rotate(135 100 100)"/>
+      </g>
+    </g>
+    <g class="spin-rev" stroke="#D4AF37" fill="none" opacity="0.9">
+      <circle cx="100" cy="100" r="34" stroke-width="1"/>
+      <path d="M100 66 L126 100 L100 134 L74 100 Z" stroke-width="1"/>
+    </g>
+    <circle cx="100" cy="100" r="4" fill="#D4AF37"/>
+  </svg>
+
+  <p id="status" class="fade mt-10 font-display text-[22px] leading-snug">
+    Reading your answers…
+  </p>
+
+  <div class="mt-8 h-[2px] w-40 overflow-hidden rounded-full bg-sand">
+    <div id="bar" class="h-full bg-gold transition-all duration-[1500ms] ease-linear" style="width:4%"></div>
+  </div>
+
+  <p class="mt-8 text-xs text-mute">This takes a few seconds.</p>
+</main>
+
+<script>
+const STEPS = [
+  "Reading your answers…",
+  "Choosing the right seven days for your focus…",
+  "Writing your scripting prompts…",
+  "Laying out your vision board matrix…",
+  "Finishing your blueprint…",
+];
+
+const status = document.getElementById("status");
+const bar = document.getElementById("bar");
+
+let index = 0;
+
+const tick = setInterval(() => {
+  index += 1;
+  if (index >= STEPS.length) return;
+
+  status.style.opacity = "0";
+  window.setTimeout(() => {
+    status.textContent = STEPS[index];
+    status.style.opacity = "1";
+  }, 380);
+
+  bar.style.width = Math.round(((index + 1) / STEPS.length) * 100) + "%";
+}, 1500);
+
+window.setTimeout(() => {
+  clearInterval(tick);
+  window.location.href = "checkout.html";
+}, 7500);
+</script>
+</body>
+</html>

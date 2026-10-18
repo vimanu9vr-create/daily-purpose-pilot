@@ -108,9 +108,66 @@ export function trackInitiateCheckout(plan: string, value: number, currency = "U
   fbq()?.("track", "InitiateCheckout", { content_name: plan, value, currency });
 }
 
-/** Signed up, not yet paid. Mid-funnel, for diagnosing where people stop. */
-export function trackSignUp(): void {
-  fbq()?.("track", "CompleteRegistration");
+/**
+ * Signed up, not yet paid. Mid-funnel, for diagnosing where people stop.
+ *
+ * The email is passed so Meta can match the registration to the person who
+ * saw the ad. Without it, matching falls back to IP address and browser
+ * fingerprint alone — which is why Event Match Quality sat at 6.2/10 with
+ * email present on only 5.56% of events. A better match means Meta finds more
+ * people resembling the ones who actually convert, which is the whole point of
+ * optimising on this event.
+ *
+ * It is passed PLAINTEXT, deliberately. `fbq('init', id, { em })` is Meta's
+ * advanced-matching API and the pixel library hashes with SHA-256 in the
+ * browser before anything leaves the device — hashing it ourselves first would
+ * produce a double hash that matches nothing. This is the one place that
+ * differs from the server-side Conversions API call in the webhook, which does
+ * hash by hand because there is no library doing it there.
+ *
+ * Normalised first: Meta hashes the exact string it is given, so a stray
+ * capital or trailing space produces a different digest and a silent
+ * non-match.
+ */
+const SIGNUP_FLAG = "manifest_signup_tracked";
+
+export function trackSignUp(email?: string): void {
+  const pixel = fbq();
+  if (!pixel) return;
+
+  /**
+   * Once per account, ever — across reloads and across paths.
+   *
+   * Two routes now report a registration: the email form in /auth, and the
+   * onboarding redirect in app.tsx, which is the only place an OAuth signup
+   * can be detected (Google and Apple leave the site and return, so there is
+   * no moment in the button handler where an account exists yet).
+   *
+   * An email signup passes through BOTH — it fires at /auth, then lands on
+   * /app and is redirected to onboarding like any new account. Without this
+   * guard every email registration would be counted twice, which inflates the
+   * conversion rate, halves the apparent cost per result, and teaches Meta
+   * that a worse audience is performing better than it is.
+   *
+   * sessionStorage rather than a module variable: the OAuth round trip is a
+   * full page load, so a variable would be reset precisely when it is needed.
+   */
+  try {
+    if (window.sessionStorage.getItem(SIGNUP_FLAG)) return;
+    window.sessionStorage.setItem(SIGNUP_FLAG, "1");
+  } catch {
+    // Private mode, or storage disabled. Reporting twice is better than not
+    // reporting at all, so carry on rather than returning.
+  }
+
+  const normalised = email?.trim().toLowerCase();
+  if (normalised && PIXEL_ID) {
+    // Re-init with advanced matching. Safe to call repeatedly — the pixel
+    // treats it as an update to the match data rather than a second pixel.
+    pixel("init", PIXEL_ID, { em: normalised });
+  }
+
+  pixel("track", "CompleteRegistration");
 }
 
 /**

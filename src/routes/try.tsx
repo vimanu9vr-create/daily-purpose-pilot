@@ -68,7 +68,7 @@ function TryIt() {
     setError(null);
     try {
       await claimAnonymousAccount(email, password);
-      trackSignUp();
+      trackSignUp(email);
       // Into the app proper. Their affirmations are already there — same user.
       void navigate({ to: "/app" });
     } catch (err) {
@@ -130,14 +130,19 @@ function TryIt() {
           </ul>
 
           {/*
-            The ask, now that there is something to lose. Phrased as keeping
-            rather than joining — "create an account" is a chore, "keep these"
-            is the obvious next step.
+            The ask, now that there is something to lose.
+
+            This IS the signup form — inline rather than on /auth, and that is
+            deliberate. Sending them to /auth would call signUp(), which makes a
+            NEW user and orphans the affirmations they just watched being
+            written. claimAnonymousAccount() attaches these credentials to the
+            session that already owns them, so the same email and password work
+            at /auth from then on.
           */}
           <div className="mt-10 rounded-2xl border border-border p-6">
-            <h2 className="font-display text-xl">Keep these</h2>
+            <h2 className="font-display text-xl">Create your account</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              An account saves them and starts your 21 days. Takes a moment.
+              Saves these affirmations and starts your 21 days. You can sign in with these details any time.
             </p>
 
             <Input
@@ -163,7 +168,7 @@ function TryIt() {
               onClick={() => void save()}
               disabled={saving || !email.trim() || password.length < 6}
             >
-              {saving ? "Saving…" : "Save them"}
+              {saving ? "Creating…" : "Create account"}
             </Button>
           </div>
         </>

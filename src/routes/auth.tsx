@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { trackSignUp } from "@/lib/meta-pixel";
 import { useEnabledProviders } from "@/features/auth/use-enabled-providers";
 import { getAuthSession, setAuthSession } from "@/lib/auth-session";
 import { oauth } from "@/integrations/oauth/index";
@@ -92,6 +93,23 @@ function AuthPage() {
         // Seed the cache before navigating, so the route guard doesn't read a
         // stale null and bounce straight back here.
         setAuthSession(data.session);
+
+        /**
+         * Tell Meta a registration happened — here, not on page load.
+         *
+         * This is the only point in the email flow where an account provably
+         * exists: signUp returned without error AND returned a session, so the
+         * person is signed in rather than waiting on a confirmation email. The
+         * early return above deliberately does not fire it, because an
+         * unconfirmed signup is not a registration and counting it would teach
+         * Meta to find people who abandon at the inbox.
+         *
+         * Until now `trackSignUp` was only called from /try, which nothing
+         * links to — so the real signup path was invisible to the pixel and
+         * every ad was optimising against a conversion it could not observe.
+         */
+        trackSignUp(email);
+
         toast.success("Account created. Welcome to ManifestAI.");
         navigate({ to: "/app" });
       } else {

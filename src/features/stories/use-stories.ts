@@ -151,10 +151,30 @@ export function useCreateDesire() {
         throw new Error("Shorter, if you can. One thing you want, in a line.");
       }
 
+      /**
+       * ACTIVE desires only, and the filter is the whole fix.
+       *
+       * Deleting is a soft delete — `useDeleteDesire` sets `is_active: false`
+       * rather than removing the row, so the stories and affirmations written
+       * from it are not orphaned. Every list in the app filters on that flag,
+       * so a deleted desire correctly disappears.
+       *
+       * This query did not, and the consequences were invisible and permanent.
+       * Deleted desires still counted toward MAX_DESIRES, so somebody who had
+       * tidied up saw "That's 20 dreams already" above a list showing far
+       * fewer — and deleting more made it worse, because each delete hid a row
+       * while keeping it against the limit. The cap became unreachable from
+       * the UI with no way out.
+       *
+       * The duplicate check had the same flaw from the other direction:
+       * re-adding something you had deliberately removed was refused with
+       * "you already have that one", naming a desire no longer in the list.
+       */
       const { data: existing, error: readError } = await supabase
         .from("desires")
         .select("id,title")
-        .eq("user_id", userId);
+        .eq("user_id", userId)
+        .eq("is_active", true);
       if (readError) throw readError;
 
       /**

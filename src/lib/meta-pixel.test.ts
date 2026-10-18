@@ -8,7 +8,7 @@ import { trackInitiateCheckout, trackSignUp } from "./meta-pixel";
  * snippet actually installs — so the test has to provide a window or it is
  * testing the "no browser" branch nine times over and proving nothing.
  */
-type TestWindow = { fbq?: unknown };
+type TestWindow = { fbq?: unknown; sessionStorage?: unknown };
 
 function setWindow(win: TestWindow | undefined): void {
   // Deleted rather than assigned undefined: `exactOptionalPropertyTypes` is on,
@@ -79,5 +79,53 @@ describe("meta pixel", () => {
     // checkouts and leave. The webhook sends the real one.
     const mod = await import("./meta-pixel");
     expect("trackPurchase" in mod).toBe(false);
+  });
+});
+
+describe("signup is reported once per account", () => {
+  beforeEach(() => {
+    window.sessionStorage?.clear?.();
+  });
+
+  it("fires on the first call and never again", () => {
+    // Email signups pass through two reporting points — the /auth form and
+    // the onboarding redirect in app.tsx, which exists to catch Google and
+    // Apple signups that have no in-page moment to report from. Counting
+    // those twice would halve the apparent cost per result and teach Meta
+    // that a worse audience is outperforming a better one.
+    const spy = vi.fn();
+    const store = new Map<string, string>();
+    setWindow({
+      fbq: spy,
+      sessionStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+      },
+    } as TestWindow);
+
+    trackSignUp("Someone@Example.com ");
+    trackSignUp("Someone@Example.com ");
+
+    const registrations = spy.mock.calls.filter((call) => call[1] === "CompleteRegistration");
+    expect(registrations).toHaveLength(1);
+  });
+
+  it("normalises the email before Meta hashes it", () => {
+    // Meta hashes the exact string given, so a stray capital or trailing
+    // space produces a different digest and a silent non-match.
+    const spy = vi.fn();
+    const store = new Map<string, string>();
+    setWindow({
+      fbq: spy,
+      sessionStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+      },
+    } as TestWindow);
+
+    trackSignUp("  Someone@EXAMPLE.com  ");
+
+    const init = spy.mock.calls.find((call) => call[0] === "init");
+    expect(init?.[2]).toEqual({ em: "someone@example.com" });
   });
 });

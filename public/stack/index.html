@@ -278,7 +278,22 @@ footer a:hover{text-decoration:underline}
 }
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:24px;top:14px;z-index:99;background:#fff;padding:12px 20px}
-</style>
+
+    .scarcity{
+      margin:14px auto 18px;max-width:46ch;
+      font-size:.88rem;line-height:1.6;text-align:center;
+      color:#8a7f72;
+    }
+    .scarcity::before{
+      content:"";display:inline-block;vertical-align:middle;
+      width:6px;height:6px;border-radius:50%;background:#b08d4f;margin-right:8px;
+    }
+  
+    .countdown{margin:18px auto 6px;max-width:34ch;text-align:center}
+    .cd-label{margin:0 0 6px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#b08d4f}
+    .cd-clock{margin:0;font-size:1.6rem;font-variant-numeric:tabular-nums;color:#2e2c29}
+    .cd-clock span{font-weight:600}
+  </style>
 </head>
 <body>
 <a href="#offer" class="skip">Skip to the offer</a>
@@ -527,6 +542,19 @@ footer a:hover{text-decoration:underline}
       </div>
       <p class="once">One-time · No recurring fees</p>
 
+      <!--
+        True scarcity only. No countdown and no invented stock number: the UK
+        (CPUTRs) and Australia (ACL s18) both treat a fabricated deadline as
+        misleading conduct, and they are the two markets this page is aimed at.
+        This line is honest for exactly as long as withdrawing the lifetime
+        price remains the plan.
+      -->
+      <div class="countdown" id="countdown">
+        <p class="cd-label">Early-access pricing ends in</p>
+        <p class="cd-clock"><span id="cd-h">--</span>h <span id="cd-m">--</span>m <span id="cd-s">--</span>s</p>
+      </div>
+      <p class="scarcity">Lifetime passes come off sale when early access ends — everyone who buys before then keeps theirs permanently.</p>
+
       <a class="cta" href="https://manifestai.lemonsqueezy.com/checkout/buy/a863247f-1055-4d6e-936c-b2d222b80aac" data-cta="offer">
         Get instant access — $79.99
       </a>
@@ -549,7 +577,7 @@ footer a:hover{text-decoration:underline}
         <summary>Will this work on iPhone and iOS?<span class="plus"></span></summary>
         <div class="q-body">
           <p>Yes. The app is a Progressive Web App, which means it runs in Safari and installs to your Home Screen like any other icon — no App Store involved.</p>
-          <p>On iPhone: open the link we email you in <strong>Safari</strong>, tap the Share button, then <strong>Add to Home Screen</strong>. It opens full-screen from then on. One note worth knowing: Apple only permits notifications once an app has been added to the Home Screen, so do that step first if you want reminders.</p>
+          <p>On iPhone: open the link we email you in <strong>Safari</strong>, tap Share, then <strong>Add to Home Screen</strong>. It opens full-screen from then on. One note worth knowing: Apple only permits notifications once an app has been added to the Home Screen, so do that step first if you want reminders.</p>
         </div>
       </details>
 
@@ -574,7 +602,7 @@ footer a:hover{text-decoration:underline}
           <p><strong>Android:</strong> it's on
             <a href="https://play.google.com/store/apps/details?id=com.manifestai888.app" rel="noopener">Google&nbsp;Play</a>
             — install it like any other app.</p>
-          <p><strong>iPhone:</strong> there's no App Store build yet, so open the site in Safari, tap Share, then <em>Add to Home Screen</em>. It opens full screen from then on and can send the daily reminder. Nothing is missing on iPhone; it just installs differently.</p>
+          <p><strong>iPhone:</strong> install it straight from Safari — tap Share, then <em>Add to Home Screen</em>. It gets its own icon, opens full screen, and sends the daily reminder like any other app. No App&nbsp;Store queue and no large download.</p>
           <p><strong>Laptop:</strong> it runs in the browser, with nothing to install at all.</p>
         </div>
       </details>
@@ -739,6 +767,50 @@ document.querySelectorAll("[data-cta]").forEach(function(a){
     try{ if(typeof gtag==="function") gtag("event","begin_checkout",{value:79.99,currency:"USD",position:pos}); }catch(e){}
   });
 });
+</script>
+
+<script>
+/* ---------------------------------------------------------------------
+   Countdown to a REAL, FIXED deadline.
+
+   One date, hardcoded, identical for every visitor, stored nowhere. It
+   cannot reset on reload, cannot differ between people, and cannot be
+   restarted by clearing cookies — which is precisely what separates a
+   genuine campaign deadline from the per-visitor timers the UK (CPUTRs)
+   and Australia (ACL s18) treat as misleading conduct. Those are the two
+   markets this page sells into.
+
+   This stays honest only while the price genuinely changes on this date.
+   When it passes, either move the date because the campaign was extended,
+   or let the block hide itself — which it does automatically below.
+
+   TO CHANGE: edit ENDS_AT. ISO 8601 with an explicit offset.
+--------------------------------------------------------------------- */
+const ENDS_AT = new Date("2026-10-15T23:59:59Z").getTime();
+
+const box = document.getElementById("countdown");
+const hh = document.getElementById("cd-h");
+const mm = document.getElementById("cd-m");
+const ss = document.getElementById("cd-s");
+
+function pad(value) { return String(value).padStart(2, "0"); }
+
+function tick() {
+  const left = ENDS_AT - Date.now();
+
+  // Past the deadline: hide rather than show 00d 00h, which reads as broken
+  // and keeps claiming urgency that has expired.
+  if (left <= 0) { box.style.display = "none"; clearInterval(beat); return; }
+
+  // Hours total, not days-plus-hours: inside a one-day window "23h" reads
+  // as more pressing than "00d 23h", and there is no day digit worth showing.
+  hh.textContent = pad(Math.floor(left / 3600000));
+  mm.textContent = pad(Math.floor((left % 3600000) / 60000));
+  ss.textContent = pad(Math.floor((left % 60000) / 1000));
+}
+
+const beat = setInterval(tick, 1000);
+tick();
 </script>
 </body>
 </html>

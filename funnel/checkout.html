@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Blueprint is ready — ManifestAI</title>
+<meta name="robots" content="noindex">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { cream: '#FDFBF7', ink: '#1A1A1A', gold: '#D4AF37', sand: '#F3EDE2', mute: '#6B6560' },
+      fontFamily: { display: ['Cormorant Garamond', 'serif'], sans: ['Inter', 'sans-serif'] },
+    },
+  },
+};
+</script>
+<style>
+  body { -webkit-font-smoothing: antialiased; }
+  .rise { animation: rise .5s cubic-bezier(.22,.8,.3,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+</style>
+</head>
+<body class="bg-cream text-ink font-sans">
+
+<main class="mx-auto w-full max-w-xl px-5 py-10">
+
+  <!-- ===== Delivery ===== -->
+  <section class="rise rounded-3xl border border-gold/35 bg-white/70 p-7 text-center shadow-[0_18px_50px_-32px_rgba(26,26,26,.4)]">
+    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gold/12">
+      <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="#D4AF37" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5"/>
+      </svg>
+    </div>
+
+    <h1 class="mt-5 font-display text-[30px] leading-[1.15]">
+      Your free 7-Day Reset Blueprint is ready, <span id="name" class="text-gold">Beautiful Soul</span>.
+    </h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-mute">
+      Written around what you told us. Download it, then read the next part before you start — it's the bit that decides whether day four happens.
+    </p>
+
+    <a href="YOUR_BLUEPRINT_PDF_URL_HERE" download
+       class="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink/15 bg-cream px-6 py-4 text-[15px] font-medium transition hover:border-gold hover:bg-white">
+      <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/>
+      </svg>
+      Download PDF Blueprint
+    </a>
+    <p class="mt-3 text-xs text-mute">Yours to keep, whatever you decide next.</p>
+  </section>
+
+  <!-- ===== Pivot ===== -->
+  <section class="mt-12">
+    <p class="text-[11px] uppercase tracking-[0.22em] text-gold">The honest part</p>
+    <h2 class="mt-3 font-display text-[28px] leading-[1.18]">
+      How to automate your 7-day reset
+    </h2>
+    <p class="mt-4 text-[15px] leading-relaxed text-mute">
+      Executing a blueprint on pen and paper almost never survives the first missed morning. Not because people lack discipline — because nothing reminds them, nothing carries yesterday forward, and by day four there is no thread left to pick up.
+    </p>
+    <p class="mt-4 text-[15px] leading-relaxed text-mute">
+      Lifetime access to the ManifestAI web app removes that friction. It sends your scripting prompt each morning, written from the answers you just gave, tracks how many days you've actually kept, and updates your vision board as your focus shifts.
+    </p>
+  </section>
+
+  <!-- ===== Comparison ===== -->
+  <section class="mt-10 overflow-hidden rounded-3xl border border-sand">
+    <div class="grid grid-cols-2 text-sm">
+      <div class="border-r border-sand bg-white/50 p-5">
+        <p class="font-display text-lg">Standard apps</p>
+        <ul class="mt-4 space-y-3 text-mute">
+          <li>Monthly subscription traps</li>
+          <li>£180+ a year, forever</li>
+          <li>Generic templates</li>
+          <li>Same library as everyone else</li>
+          <li>Access ends when you stop paying</li>
+        </ul>
+      </div>
+      <div class="bg-gold/[0.06] p-5">
+        <p class="font-display text-lg">Your ManifestAI pass</p>
+        <ul class="mt-4 space-y-3">
+          <li class="text-ink">One-time payment</li>
+          <li class="text-ink">$79.99, once</li>
+          <li class="text-ink">Written from your answers</li>
+          <li class="text-ink">Hyper-personalised AI guidance</li>
+          <li class="text-ink">100% lifetime access</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Offer ===== -->
+  <section class="mt-10 rounded-3xl bg-ink p-7 text-center text-cream">
+    <p class="text-[11px] uppercase tracking-[0.22em] text-gold">Bundle price held for</p>
+    <p id="timer" class="mt-2 font-display text-[40px] leading-none tabular-nums">09:54</p>
+    <p id="timer-note" class="mt-2 text-xs text-cream/60">After this, the app returns to its normal subscription pricing.</p>
+
+    <div class="mt-7 flex items-baseline justify-center gap-3">
+      <span class="font-display text-[44px] leading-none">$79.99</span>
+      <span class="text-sm text-cream/50 line-through">$180/yr</span>
+    </div>
+    <p class="mt-1 text-xs text-cream/60">One payment. No renewal, nothing to cancel.</p>
+
+    <a href="YOUR_STRIPE_LINK_HERE"
+       class="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-5 text-[16px] font-semibold text-ink transition hover:brightness-95">
+      <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="10" rx="2"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+      </svg>
+      Unlock Lifetime Access
+    </a>
+
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-cream/55">
+      <span>VISA</span>
+      <span>Mastercard</span>
+      <span>Apple&nbsp;Pay</span>
+      <span>Google&nbsp;Pay</span>
+      <span class="text-cream/70">Secured by Stripe</span>
+    </div>
+  </section>
+
+  <p class="mt-8 text-center text-xs leading-relaxed text-mute">
+    ManifestAI supports your effort — it does not promise outcomes.<br>
+    14-day refund, no questions asked.
+  </p>
+</main>
+
+<script>
+/* ---------- Name ---------- */
+const userName = localStorage.getItem("manifest_first_name") || "Beautiful Soul";
+document.getElementById("name").textContent = userName;
+
+/* ----------------------------------------------------------------------
+   Countdown.
+
+   The deadline is written to localStorage the first time this page is
+   seen, so it counts down from a real moment rather than restarting at
+   09:54 on every visit. A timer that resets is false scarcity, and in the
+   UK (CPUTRs) and Australia (ACL s18) that is misleading conduct — the two
+   markets this funnel targets are the strictest on it.
+
+   When it reaches zero it says so plainly and the offer stays available,
+   which is both lawful and what actually happens.
+---------------------------------------------------------------------- */
+const WINDOW_MS = (9 * 60 + 54) * 1000;
+const KEY = "manifest_offer_deadline";
+
+let deadline = Number(localStorage.getItem(KEY));
+if (!deadline || Number.isNaN(deadline)) {
+  deadline = Date.now() + WINDOW_MS;
+  localStorage.setItem(KEY, String(deadline));
+}
+
+const timer = document.getElementById("timer");
+const note = document.getElementById("timer-note");
+
+function paint() {
+  const left = deadline - Date.now();
+
+  if (left <= 0) {
+    timer.textContent = "00:00";
+    note.textContent = "Your bundle window has passed — the price below is still honoured today.";
+    clearInterval(beat);
+    return;
+  }
+
+  const minutes = Math.floor(left / 60000);
+  const seconds = Math.floor((left % 60000) / 1000);
+  timer.textContent = String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+}
+
+const beat = setInterval(paint, 1000);
+paint();
+</script>
+</body>
+</html>

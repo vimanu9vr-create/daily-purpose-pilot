@@ -23,6 +23,7 @@ import {
   useStories,
   useToggleStoryFavorite,
 } from "@/features/stories/use-stories";
+import { LifetimePrompt } from "@/features/billing/lifetime-prompt";
 import { useProfile } from "@/features/onboarding/use-profile";
 import { PracticeCard } from "@/features/practice/practice-card";
 import { AffirmationRow } from "@/features/affirmations/affirmation-row";
@@ -553,6 +554,13 @@ function HomeFeed() {
       )}
 
       <DesireSheet open={editOpen} onOpenChange={setEditOpen} />
+      {/*
+        The lifetime offer, surfaced once, a few seconds after the dashboard
+        settles — by which point the person is looking at affirmations written
+        from their own words. It renders nothing for anyone who is already
+        paying, and nothing again once dismissed.
+      */}
+      <LifetimePrompt checkoutUrl="https://manifestai.lemonsqueezy.com/checkout/buy/a863247f-1055-4d6e-936c-b2d222b80aac" />
     </PageTransition>
   );
 }

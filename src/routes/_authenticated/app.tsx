@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { isFreeRoute } from "@/features/billing/free-routes";
 import { useSubscription } from "@/features/billing/use-subscription";
 import { useProfile } from "@/features/onboarding/use-profile";
+import { trackSignUp } from "@/lib/meta-pixel";
 import { useTimezoneSync } from "@/hooks/use-timezone-sync";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -21,9 +22,23 @@ function AppLayout() {
   // 7am where the person actually is.
   useTimezoneSync();
 
-  // New accounts go through onboarding before they ever see an empty dashboard.
+  /**
+   * New accounts go through onboarding before they ever see an empty dashboard.
+   *
+   * This is also the ONLY place a Google or Apple signup can be reported to
+   * Meta. Those flows leave the site entirely and come back, so there is no
+   * moment inside the button handler where an account exists to report — by
+   * the time one does, the page has been reloaded and any local state is gone.
+   * An account that has never onboarded is, reliably, one that was just
+   * created.
+   *
+   * Email signups also pass through here, having already fired at /auth.
+   * `trackSignUp` is guarded to fire once per session, so that is harmless —
+   * without the guard every email registration would be counted twice.
+   */
   useEffect(() => {
     if (!isPending && profile && !profile.onboarded_at) {
+      trackSignUp(profile.email ?? undefined);
       void navigate({ to: "/onboarding", replace: true });
     }
   }, [isPending, profile, navigate]);

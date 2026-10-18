@@ -64,6 +64,29 @@ export async function tryOneAffirmation(desire: string): Promise<TryResult> {
       return data.session;
     })());
 
+  /**
+   * Record the desire BEFORE asking for affirmations.
+   *
+   * `ai-affirmations` does not take a subject as an argument — it reads the
+   * desires and goals already stored for the user and writes from those. An
+   * anonymous user has neither, so the first attempt came back `no_goals`:
+   * "Tell the app what you want first."
+   *
+   * That is the function behaving correctly. The affirmations are supposed to
+   * come from the person's own words, and a category string passed straight
+   * through would bypass the one thing that makes them feel written rather
+   * than generated.
+   *
+   * So the typed desire becomes a real row first. It also means the desire is
+   * already in place when they claim the account — they land in the app with
+   * their goal set, rather than being asked for it a second time.
+   */
+  const { error: desireError } = await supabase
+    .from("desires")
+    .insert({ user_id: session.user.id, title: wanted, is_active: true });
+
+  if (desireError) throw new Error("Couldn't save that. Try again in a moment.");
+
   const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"] as string;
   const response = await fetch(`${supabaseUrl}/functions/v1/ai-affirmations`, {
     method: "POST",

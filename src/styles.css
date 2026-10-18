@@ -340,3 +340,29 @@
 @utility animate-float-slow {
   animation: float-slow 14s ease-in-out infinite;
 }
+
+/*
+ * Nothing may push the page wider than the phone.
+ *
+ * Reported from a live screenshot while ads were running: the whole app was
+ * shifted left with the right edge cut off — the desire input truncated
+ * mid-word, the trending chips sliced, the affirmation card running under the
+ * nav. Not a layout bug in any one component: something inside was wider than
+ * the viewport, so the browser widened the document and every centred
+ * container centred itself against that larger width instead of the screen.
+ *
+ * The usual culprits are negative margins used to bleed a carousel to the
+ * edges (`-mx-5` on the trending marquee) and anything with a fixed pixel
+ * width. Rather than chase each one, the document itself refuses to scroll
+ * sideways. Vertical scrolling is untouched; horizontal carousels still work,
+ * because they scroll inside their own overflow context rather than the page.
+ *
+ * `max-width: 100%` on the wrapper is the belt to that braces: without it,
+ * iOS Safari can still report a wider layout viewport and re-introduce the
+ * shift on rotation.
+ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}

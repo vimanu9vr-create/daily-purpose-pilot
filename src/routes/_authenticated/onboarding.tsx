@@ -41,17 +41,46 @@ const TONES = [
  * settings screen; asking it afterwards makes it feel like it's being fitted
  * to them.
  */
-const STEPS = [
-  "name",
-  "focus",
-  "desire",
-  "feeling",
-  "obstacle",
-  "tone",
-  "style",
-  "length",
-  "time",
-] as const;
+/**
+ * Three steps, not nine.
+ *
+ * ## The evidence
+ *
+ * Six accounts were created in a week from paid traffic. ZERO finished
+ * onboarding — not one person ever reached the app. The ads worked, the
+ * signup worked, and then every single visitor hit nine screens of questions
+ * from a product they had known for ninety seconds, and left.
+ *
+ * Nine steps is not nine small asks. Each one loses a share of the people on
+ * it, and the losses compound; at a fairly ordinary 80% per step, nine steps
+ * keeps 13% of the people who start. The observed figure was zero.
+ *
+ * ## What survived, and why
+ *
+ * `name` — every screen in the app addresses them by it, and an empty
+ * greeting is the first thing a new user sees.
+ *
+ * `focus` — one tap, and it decides which affirmations and stories get
+ * written. Without it the first thing the product does is generic, which is
+ * the one thing this app claims not to be.
+ *
+ * `desire` — their own words. This is the entire product. Everything
+ * generated for them is built from this sentence.
+ *
+ * ## What was cut, and where it went
+ *
+ * feeling, obstacle, tone, style, length and time are all genuinely useful —
+ * and all of them are refinements to an experience the person has not had
+ * yet. Asking before the first affirmation exists is asking someone to tune
+ * something they cannot hear.
+ *
+ * None of the data is lost: every one of those fields keeps its existing
+ * default in `answers` below, so `useCompleteOnboarding` writes exactly the
+ * same shape it always did, and every screen reading those columns is
+ * unaffected. They can be asked later, in the app, from someone who now has a
+ * reason to care about the answer.
+ */
+const STEPS = ["name", "focus", "desire"] as const;
 
 function Onboarding() {
   const navigate = useNavigate();
@@ -211,170 +240,15 @@ function Onboarding() {
                 </>
               )}
 
-              {step === "feeling" && (
-                <>
-                  <Heading
-                    title="How do you want it to feel?"
-                    hint="Naming the feeling makes the daily visualization concrete instead of vague."
-                  />
-                  <Textarea
-                    autoFocus
-                    rows={3}
-                    value={answers.desiredFeeling}
-                    onChange={(e) => setAnswers({ ...answers, desiredFeeling: e.target.value })}
-                    placeholder="Settled. Like I finally have room to breathe."
-                    className="resize-none"
-                  />
-                </>
-              )}
-
-              {step === "obstacle" && (
-                <>
-                  <Heading
-                    title="What tends to get in the way?"
-                    hint="Naming it now means your affirmations can speak to it directly."
-                  />
-                  <Textarea
-                    autoFocus
-                    rows={3}
-                    value={answers.obstacles}
-                    onChange={(e) => setAnswers({ ...answers, obstacles: e.target.value })}
-                    placeholder="I lose momentum after about two weeks."
-                    className="resize-none"
-                  />
-                </>
-              )}
-
-              {step === "tone" && (
-                <>
-                  <Heading
-                    title="How should it speak to you?"
-                    hint="Some people want encouragement. Some want it straight."
-                  />
-                  <div className="grid gap-2">
-                    {TONES.map((tone) => (
-                      <button
-                        key={tone.id}
-                        type="button"
-                        onClick={() => setAnswers({ ...answers, tone: tone.id })}
-                        aria-pressed={answers.tone === tone.id}
-                        className={cn(
-                          "flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors",
-                          answers.tone === tone.id
-                            ? "border-transparent surface-gradient text-primary-foreground"
-                            : "border-border hover:bg-accent/50",
-                        )}
-                      >
-                        <span>
-                          <span className="block text-sm font-medium">{tone.label}</span>
-                          <span
-                            className={cn(
-                              "block text-xs",
-                              answers.tone === tone.id
-                                ? "text-primary-foreground/80"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {tone.hint}
-                          </span>
-                        </span>
-                        {answers.tone === tone.id && <Check className="h-4 w-4" />}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {step === "style" && (
-                <>
-                  <Heading
-                    title="How do you like to practise?"
-                    hint="Pick as many as you like. This decides what your daily session is made of."
-                  />
-                  <div className="flex flex-wrap gap-2">
-                    {PRACTICE_STYLES.map((style) => {
-                      const selected = answers.practiceStyles.includes(style.id);
-                      return (
-                        <button
-                          key={style.id}
-                          type="button"
-                          onClick={() => toggleStyle(style.id)}
-                          aria-pressed={selected}
-                          className={cn(
-                            "rounded-full border px-4 py-2 text-sm transition-colors",
-                            selected
-                              ? "border-transparent surface-gradient text-primary-foreground"
-                              : "border-border hover:bg-accent/50",
-                          )}
-                        >
-                          {style.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Skip this and you&rsquo;ll get a bit of everything.
-                  </p>
-                </>
-              )}
-
-              {step === "length" && (
-                <>
-                  <Heading
-                    title="How long do you have each day?"
-                    hint="Be honest rather than ambitious. A practice you actually do beats one you plan."
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    {PRACTICE_LENGTHS.map((minutes) => (
-                      <button
-                        key={minutes}
-                        type="button"
-                        onClick={() => setAnswers({ ...answers, practiceMinutes: minutes })}
-                        aria-pressed={answers.practiceMinutes === minutes}
-                        className={cn(
-                          "rounded-2xl border px-4 py-4 text-center transition-colors",
-                          answers.practiceMinutes === minutes
-                            ? "border-transparent surface-gradient text-primary-foreground"
-                            : "border-border hover:bg-accent/50",
-                        )}
-                      >
-                        <span className="block font-display text-xl">{minutes}</span>
-                        <span className="block text-xs opacity-80">
-                          {minutes === 15 ? "minutes or more" : "minutes"}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {step === "time" && (
-                <>
-                  <Heading
-                    title="When would you like it?"
-                    hint="Your reminder follows this, so it arrives when you're actually free."
-                  />
-                  <div className="grid gap-2">
-                    {PRACTICE_TIMES.map((time) => (
-                      <button
-                        key={time.id}
-                        type="button"
-                        onClick={() => setAnswers({ ...answers, practiceTimeOfDay: time.id })}
-                        aria-pressed={answers.practiceTimeOfDay === time.id}
-                        className={cn(
-                          "flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors",
-                          answers.practiceTimeOfDay === time.id
-                            ? "border-transparent surface-gradient text-primary-foreground"
-                            : "border-border hover:bg-accent/50",
-                        )}
-                      >
-                        <span className="text-sm font-medium">{time.label}</span>
-                        {answers.practiceTimeOfDay === time.id && <Check className="h-4 w-4" />}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
+              {/*
+                feeling, obstacle, tone, style, length and time used to live
+                here as six more screens. They are refinements to an
+                experience the person has not had yet — asking before the
+                first affirmation exists is asking someone to tune something
+                they cannot hear. Their defaults are set in `answers`, so the
+                saved profile shape is unchanged and every screen reading
+                those columns still works.
+              */}
             </motion.div>
           </AnimatePresence>
         </div>

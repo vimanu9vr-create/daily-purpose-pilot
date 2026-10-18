@@ -218,9 +218,30 @@ function RootComponent() {
   useEffect(() => {
     registerNavigator((to) => void navigate({ to, replace: true }));
     primeAuthSession();
-    // Async failures — audio, push, network — happen outside React's error
-    // boundary and would otherwise disappear entirely.
-    void startTelemetry();
+    /**
+     * Telemetry last, and only once the browser is idle.
+     *
+     * Sentry's bundle is 440KB — the single largest asset the app downloads,
+     * bigger than the app itself. It is already dynamically imported so it
+     * never blocks parsing, but starting it inside this effect meant the
+     * download began the instant the page mounted, competing for bandwidth
+     * with the content someone is waiting to see. On a phone on mobile data,
+     * which is how every visitor from an ad arrives, that is the difference
+     * between a fast first screen and a slow one.
+     *
+     * `requestIdleCallback` waits for a gap. Error reporting is worth having
+     * and worth nothing in the first two seconds — nothing has happened yet.
+     *
+     * Safari has no requestIdleCallback, hence the timeout fallback. The 3s
+     * cap on the idle callback stops it being postponed indefinitely on a busy
+     * page, which would mean never reporting errors at all.
+     */
+    const idle = (window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    }).requestIdleCallback;
+
+    if (idle) idle(() => void startTelemetry(), { timeout: 3000 });
+    else window.setTimeout(() => void startTelemetry(), 2000);
   }, [navigate]);
 
   /**

@@ -382,6 +382,43 @@ Deno.serve(async (req: Request) => {
       ];
     }
 
+    /**
+     * Nothing stored yet — but the caller may have just told us what they want.
+     *
+     * The /try page exists so a stranger can get one affirmation before they
+     * have an account, and an anonymous user by definition has no desires or
+     * goals on file. Refusing them is correct for the app, and exactly wrong
+     * for the page whose entire job is to show the product working first.
+     *
+     * So when `category` carries real words and nothing is stored, record it
+     * as the desire and carry on. The affirmations are still written from the
+     * person's own phrasing, which is the point — and the desire is already in
+     * place when they go on to claim the account, so they are not asked for it
+     * twice.
+     *
+     * Deliberately server-side rather than in the client: the write happens in
+     * the same request that needs it, so it cannot be skipped, raced, or lost
+     * to a stale bundle.
+     */
+    if (sources.length === 0 && typeof category === "string" && category.trim().length > 1) {
+      const wanted = category.trim().slice(0, 200);
+
+      const created = await fetch(`${supabaseUrl}/rest/v1/desires`, {
+        method: "POST",
+        // The caller's own token, not a service key: RLS then guarantees the row
+        // can only ever be written for the person who asked.
+        headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ user_id: user.id, title: wanted, is_active: true }),
+      });
+
+      if (created.ok) {
+        console.log(`seeded desire from /try for ${user.id}`);
+        sources.push({ title: wanted, why: null, category: null });
+      } else {
+        console.error("could not seed desire", created.status, (await created.text().catch(() => "")).slice(0, 200));
+      }
+    }
+
     if (sources.length === 0) {
       return json(
         {
