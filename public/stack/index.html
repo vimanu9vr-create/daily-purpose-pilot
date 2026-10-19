@@ -293,6 +293,11 @@ footer a:hover{text-decoration:underline}
     .cd-label{margin:0 0 6px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#b08d4f}
     .cd-clock{margin:0;font-size:1.6rem;font-variant-numeric:tabular-nums;color:#2e2c29}
     .cd-clock span{font-weight:600}
+  
+    .seats{
+      margin:4px auto 0;text-align:center;
+      font-size:.95rem;font-weight:600;color:#b08d4f;
+    }
   </style>
 </head>
 <body>
@@ -553,6 +558,7 @@ footer a:hover{text-decoration:underline}
         <p class="cd-label">Early-access pricing ends in</p>
         <p class="cd-clock"><span id="cd-h">--</span>h <span id="cd-m">--</span>m <span id="cd-s">--</span>s</p>
       </div>
+      <p class="seats" id="seats" hidden></p>
       <p class="scarcity">Lifetime passes come off sale when early access ends — everyone who buys before then keeps theirs permanently.</p>
 
       <a class="cta" href="https://manifestai.lemonsqueezy.com/checkout/buy/a863247f-1055-4d6e-936c-b2d222b80aac" data-cta="offer">
@@ -811,6 +817,45 @@ function tick() {
 
 const beat = setInterval(tick, 1000);
 tick();
+</script>
+
+<script>
+/* ---------------------------------------------------------------------
+   Lifetime passes remaining — the real number.
+
+   Read from the database rather than written into this file, because a
+   typed-in "2 seats left" is false the moment it is typed and stays false.
+   The UK (CPUTRs) and Australia (ACL s18) both treat invented scarcity as
+   misleading conduct, and those are the two markets this page sells to.
+
+   The element stays hidden until the count arrives and stays hidden if the
+   request fails. Showing nothing is correct; showing a guess is not.
+
+   TOTAL_SEATS is the real cap. Honour it — when the count reaches it, the
+   lifetime option has to actually close for the claim to stay true.
+--------------------------------------------------------------------- */
+const TOTAL_SEATS = 100;
+
+fetch("https://pkxkksamenqcvsaulceq.supabase.co/rest/v1/rpc/lifetime_seats_claimed", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    apikey: "sb_publishable_HreDAA4wnMELA_10F3dfPQ_-Epz3eYh",
+    Authorization: "Bearer sb_publishable_HreDAA4wnMELA_10F3dfPQ_-Epz3eYh",
+  },
+  body: "{}",
+})
+  .then((r) => (r.ok ? r.json() : null))
+  .then((claimed) => {
+    if (typeof claimed !== "number" || claimed >= TOTAL_SEATS) return;
+    const el = document.getElementById("seats");
+    el.textContent = (TOTAL_SEATS - claimed) + " of " + TOTAL_SEATS + " lifetime passes left";
+    el.hidden = false;
+  })
+  .catch(() => {
+    // Offline, blocked, or the function is not deployed yet. The line simply
+    // never appears, which is the right failure.
+  });
 </script>
 </body>
 </html>
