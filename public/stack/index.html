@@ -332,7 +332,7 @@ footer a:hover{text-decoration:underline}
             <div class="screen">
               <span class="notch"></span>
               <p class="scr-eyebrow">Today · Day 4</p>
-              <p class="scr-h">Identity<br>Integration</p>
+              <p class="scr-h">The Believability<br>Threshold</p>
               <div class="scr-card">
                 <p>"I close the laptop at seven and the evening is mine."</p>
               </div>
@@ -535,9 +535,9 @@ footer a:hover{text-decoration:underline}
     <div class="price-card rv">
       <ul class="stack">
         <li><span>The 7-Day Subconscious Reset Blueprint <em>(PDF)</em></span><span class="val">$79.99</span></li>
-        <li><span>Lifetime App Access Pass</span><span class="val">$149 <span class="was"></span></span></li>
-        <li><span>Immersive Sound Frequency Library</span><span class="val">$39</span></li>
-        <li><span>Pocket Vision Board</span><span class="val">$29</span></li>
+        <li><span>Lifetime access to the companion app</span><span class="val">Included</span></li>
+        <li><span>Immersive Sound Frequency Library <em>(in the app)</em></span><span class="val">Included</span></li>
+        <li><span>Pocket Vision Board <em>(in the app)</em></span><span class="val">Included</span></li>
         <li><span>Every future update to the app</span><span class="val">Included</span></li>
       </ul>
 
@@ -554,12 +554,12 @@ footer a:hover{text-decoration:underline}
         This line is honest for exactly as long as withdrawing the lifetime
         price remains the plan.
       -->
-      <div class="countdown" id="countdown">
+      <div class="countdown" id="countdown" style="display:none">
         <p class="cd-label">Early-access pricing ends in</p>
         <p class="cd-clock"><span id="cd-h">--</span>h <span id="cd-m">--</span>m <span id="cd-s">--</span>s</p>
       </div>
       <p class="seats" id="seats" hidden></p>
-      <p class="scarcity">Lifetime passes come off sale when early access ends — everyone who buys before then keeps theirs permanently.</p>
+      <p class="scarcity">Lifetime access is an early-supporter offer. If it later moves to a subscription, everyone who bought keeps theirs permanently.</p>
 
       <a class="cta" href="https://manifestai.lemonsqueezy.com/checkout/buy/a863247f-1055-4d6e-936c-b2d222b80aac" data-cta="offer">
         Get instant access — $79.99
@@ -807,6 +807,7 @@ function tick() {
   // Past the deadline: hide rather than show 00d 00h, which reads as broken
   // and keeps claiming urgency that has expired.
   if (left <= 0) { box.style.display = "none"; clearInterval(beat); return; }
+  box.style.display = "";
 
   // Hours total, not days-plus-hours: inside a one-day window "23h" reads
   // as more pressing than "00d 23h", and there is no day digit worth showing.
